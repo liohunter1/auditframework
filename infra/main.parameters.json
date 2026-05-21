@@ -1,0 +1,17 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "environmentName": { "value": "saos" },
+    "location": { "value": "eastus" },
+    "containerImage": { "value": "ghcr.io/liohunter1/auditframework:latest" },
+    "bootstrapAdminEmail": { "value": "2105080@students.kcau.ac.ke" },
+    "bootstrapAdminName": { "value": "Platform Administrator" },
+    "appBaseUrl": { "value": "" },
+    "smtpHost": { "value": "smtp.gmail.com" },
+    "smtpPort": { "value": "587" },
+    "smtpUser": { "value": "email2105080@students.kcau.ac.ke" },
+    "smtpPass": { "value": "" },
+    "smtpFrom": { "value": "email2105080@students.kcau.ac.ke" }
+  }
+}

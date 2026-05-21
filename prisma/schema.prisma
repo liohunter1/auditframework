@@ -1,0 +1,426 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================
+//  IDENTITY & TENANCY
+// ============================================================
+
+model User {
+  id            String                    @id @default(cuid())
+  email         String                    @unique
+  name          String
+  role          String                    @default("Auditor") // Admin|Partner|Manager|Auditor|Reviewer|ClientReadOnly
+  passwordHash  String
+  active        Boolean                   @default(false)
+  emailVerified Boolean                   @default(false)
+  createdAt     DateTime                  @default(now())
+  sessions      Session[]
+  trail         AuditTrail[]
+  verifications EmailVerificationToken[]
+  invitesIssued Invite[]                  @relation("InviteIssuer")
+}
+
+model EmailVerificationToken {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+}
+
+model Invite {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  role         String    @default("Auditor")
+  token        String    @unique
+  invitedById  String?
+  invitedBy    User?     @relation("InviteIssuer", fields: [invitedById], references: [id], onDelete: SetNull)
+  expiresAt    DateTime
+  acceptedAt   DateTime?
+  createdAt    DateTime  @default(now())
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model Client {
+  id             String              @id @default(cuid())
+  code           String              @unique
+  name           String
+  sector         String?
+  contactEmail   String?
+  contactPhone   String?
+  registrationNo String?
+  jurisdiction   String              @default("KE")
+  notes          String?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  engagements    Engagement[]
+  evidence       EvidenceItem[]
+  findings       Finding[]
+  remediations   RemediationAction[]
+  risks          RiskRegisterEntry[]
+  reports        Report[]
+  custodyEvents  CustodyEvent[]
+}
+
+// ============================================================
+//  AUDIT TYPES & WORKFLOW TEMPLATES
+// ============================================================
+
+model AuditType {
+  id                  String             @id @default(cuid())
+  code                String             @unique
+  name                String
+  description         String
+  defaultDurationDays Int                @default(60)
+  templates           WorkflowTemplate[]
+}
+
+model WorkflowTemplate {
+  id          String         @id @default(cuid())
+  code        String         @unique
+  name        String
+  version     String         @default("1.0")
+  auditTypeId String
+  auditType   AuditType      @relation(fields: [auditTypeId], references: [id], onDelete: Cascade)
+  steps       WorkflowStep[]
+  engagements Engagement[]
+  createdAt   DateTime       @default(now())
+}
+
+model WorkflowStep {
+  id                 String           @id @default(cuid())
+  templateId         String
+  template           WorkflowTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  order              Int
+  code               String
+  title              String
+  module             String
+  description        String
+  ownerRole          String
+  prerequisites      String?
+  evidenceRefs       String?
+  checklist          String
+  validation         String?
+  completionCriteria String
+  estimatedHours     Int              @default(8)
+  engagementSteps    EngagementStep[]
+  @@unique([templateId, code])
+}
+
+// ============================================================
+//  ENGAGEMENT
+// ============================================================
+
+model Engagement {
+  id            String              @id @default(cuid())
+  code          String              @unique
+  clientId      String?
+  client        Client?             @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  clientName    String
+  templateId    String?
+  template      WorkflowTemplate?   @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  scope         String?
+  objectives    String?
+  periodStart   DateTime
+  periodEnd     DateTime
+  status        String              @default("Planning")
+  partner       String?
+  manager       String?
+  archivedAt    DateTime?
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+  evidence      EvidenceItem[]
+  findings      Finding[]
+  remediations  RemediationAction[]
+  signoffs      ModuleSignoff[]
+  custodyEvents CustodyEvent[]
+  steps         EngagementStep[]
+  risks         RiskRegisterEntry[]
+  retests       RetestResult[]
+  reports       Report[]
+}
+
+model EngagementStep {
+  id             String       @id @default(cuid())
+  engagementId   String
+  engagement     Engagement   @relation(fields: [engagementId], references: [id], onDelete: Cascade)
+  stepId         String
+  step           WorkflowStep @relation(fields: [stepId], references: [id], onDelete: Cascade)
+  order          Int
+  status         String       @default("Pending")
+  assigneeId     String?
+  startedAt      DateTime?
+  completedAt    DateTime?
+  reviewedById   String?
+  reviewedAt     DateTime?
+  checklistState String       @default("[]")
+  notes          String?
+  blockedReason  String?
+  @@unique([engagementId, stepId])
+}
+
+// ============================================================
+//  EVIDENCE
+// ============================================================
+
+model EvidenceRequest {
+  id          String   @id @default(cuid())
+  ref         String   @unique
+  area        String
+  tag         String
+  description String
+  owner       String?
+  createdAt   DateTime @default(now())
+}
+
+model EvidenceItem {
+  id              String            @id @default(cuid())
+  evId            String            @unique
+  module          String
+  title           String
+  description     String?
+  source          String?
+  hasPersonalData Boolean           @default(false)
+  pseudonymised   Boolean           @default(false)
+  sha256          String?
+  storagePath     String?
+  receivedAt      DateTime?
+  status          String            @default("Open")
+  engagementId    String
+  engagement      Engagement        @relation(fields: [engagementId], references: [id], onDelete: Cascade)
+  clientId        String?
+  client          Client?           @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  custody         CustodyEvent[]
+  findings        FindingEvidence[]
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+}
+
+model CustodyEvent {
+  id           String       @id @default(cuid())
+  evidenceId   String
+  evidence     EvidenceItem @relation(fields: [evidenceId], references: [id], onDelete: Cascade)
+  engagementId String
+  engagement   Engagement   @relation(fields: [engagementId], references: [id], onDelete: Cascade)
+  clientId     String?
+  client       Client?      @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  occurredAt   DateTime     @default(now())
+  fromActor    String
+  toActor      String
+  action       String
+  location     String?
+  witness      String?
+  hashVerified Boolean      @default(false)
+  notes        String?
+}
+
+// ============================================================
+//  FINDINGS, REMEDIATION, RETEST
+// ============================================================
+
+model Finding {
+  id                 String              @id @default(cuid())
+  ref                String              @unique
+  title              String
+  module             String
+  condition          String
+  criteria           String
+  cause              String
+  consequence        String
+  recommendation     String
+  owner              String
+  targetDate         DateTime?
+  likelihood         Int
+  impact             Int
+  sensitiveOverlay   Boolean             @default(false)
+  cvss               String?
+  status             String              @default("Open")
+  retestMethod       String?
+  managementResponse String?
+  engagementId       String
+  engagement         Engagement          @relation(fields: [engagementId], references: [id], onDelete: Cascade)
+  clientId           String?
+  client             Client?             @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  evidence           FindingEvidence[]
+  remediations       RemediationAction[]
+  retests            RetestResult[]
+  riskRef            String?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+}
+
+model FindingEvidence {
+  findingId  String
+  evidenceId String
+  finding    Finding      @relation(fields: [findingId], references: [id], onDelete: Cascade)
+  evidence   EvidenceItem @relation(fields: [evidenceId], references: [id], onDelete: Cascade)
+  @@id([findingId, evidenceId])
+}
+
+model RemediationAction {
+  id           String     @id @default(cuid())
+  findingId    String
+  finding      Finding    @relation(fields: [findingId], references: [id], onDelete: Cascade)
+  engagementId String
+  engagement   Engagement @relation(fields: [engagementId], references: [id], onDelete: Cascade)
+  clientId     String?
+  client       Client?    @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  action       String
+  owner        String
+  compensating String?
+  targetDate   DateTime?
+  revisedDate  DateTime?
+  status       String     @default("NotStarted")
+  closureEvIds String?
+  retestResult String?
+  closedAt     DateTime?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+}
+
+model RetestResult {
+  id           String     @id @default(cuid())
+  findingId    String
+  finding      Finding    @relation(fields: [findingId], references: [id], onDelete: Cascade)
+  engagementId String
+  engagement   Engagement @relation(fields: [engagementId], references: [id], onDelete: Cascade)
+  performedBy  String
+  performedAt  DateTime   @default(now())
+  method       String
+  result       String
+  evidenceRef  String?
+  notes        String?
+}
+
+// ============================================================
+//  RISK REGISTER
+// ============================================================
+
+model RiskRegisterEntry {
+  id                 String     @id @default(cuid())
+  ref                String     @unique
+  engagementId       String
+  engagement         Engagement @relation(fields: [engagementId], references: [id], onDelete: Cascade)
+  clientId           String?
+  client             Client?    @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  category           String
+  title              String
+  description        String
+  inherentLikelihood Int
+  inherentImpact     Int
+  controls           String?
+  residualLikelihood Int
+  residualImpact     Int
+  treatment          String
+  ownerRole          String
+  reviewDate         DateTime?
+  status             String     @default("Open")
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+}
+
+// ============================================================
+//  REPORTS
+// ============================================================
+
+model Report {
+  id           String     @id @default(cuid())
+  engagementId String
+  engagement   Engagement @relation(fields: [engagementId], references: [id], onDelete: Cascade)
+  clientId     String?
+  client       Client?    @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  type         String
+  title        String
+  version      String     @default("1.0")
+  status       String     @default("Draft")
+  approvedBy   String?
+  approvedAt   DateTime?
+  bodyJson     String
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+}
+
+// ============================================================
+//  SIGN-OFFS, AUTHORITY, CROSSWALK
+// ============================================================
+
+model ModuleSignoff {
+  id            String     @id @default(cuid())
+  engagementId  String
+  engagement    Engagement @relation(fields: [engagementId], references: [id], onDelete: Cascade)
+  module        String
+  deliverable   String
+  fieldworkLead String?
+  fieldworkDate DateTime?
+  managerName   String?
+  managerDate   DateTime?
+  partnerName   String?
+  partnerDate   DateTime?
+  status        String     @default("InProgress")
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  @@unique([engagementId, module])
+}
+
+model AuthorityRef {
+  id       String  @id @default(cuid())
+  authId   String  @unique
+  title    String
+  citation String
+  category String
+  notes    String?
+}
+
+model CrosswalkEntry {
+  id        String  @id @default(cuid())
+  domainId  String
+  domain    String
+  category  String
+  dpa       String?
+  sasra     String?
+  iso27001  String?
+  iso27701  String?
+  iso22301  String?
+  csf       String?
+  nist80053 String?
+  cobit     String?
+  cis       String?
+  owasp     String?
+  cmca      String?
+  pocamla   String?
+}
+
+// ============================================================
+//  AUDIT TRAIL
+// ============================================================
+
+model AuditTrail {
+  id           String   @id @default(cuid())
+  occurredAt   DateTime @default(now())
+  userId       String?
+  user         User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  actorEmail   String?
+  action       String
+  entityType   String
+  entityId     String?
+  clientId     String?
+  engagementId String?
+  details      String?
+  ipAddress    String?
+}

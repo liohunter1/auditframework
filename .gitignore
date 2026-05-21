@@ -1,0 +1,47 @@
+# --- Node / Next ---
+node_modules
+.next
+.next/cache
+out
+build
+dist
+
+# --- Local DB / data ---
+dev.db
+dev.db-journal
+prisma/dev.db
+prisma/dev.db-journal
+data/
+
+# --- Environment / secrets ---
+.env
+.env.local
+.env.development
+.env.production
+.env.*.local
+*.pem
+*.key
+*.pfx
+admin-credentials.txt
+
+# --- Azure / azd / deploy ---
+.azure/
+.azure/.deploy-secrets.local
+.deploy-secrets.local
+
+# --- Logs / OS ---
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+Thumbs.db
+
+# --- Editor ---
+.vscode/
+.idea/
+*.swp
+
+# --- Python venv (legacy) ---
+.venv/
+__pycache__/
