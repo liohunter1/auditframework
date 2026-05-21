@@ -45,3 +45,5 @@ Thumbs.db
 # --- Python venv (legacy) ---
 .venv/
 __pycache__/
+
+infra/main.json

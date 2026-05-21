@@ -8,7 +8,10 @@ param appBaseUrl string
 param smtpHost string
 param smtpPort string
 param smtpUser string
-@secure() param smtpPass string
+
+@secure()
+param smtpPass string
+
 param smtpFrom string
 
 var nameSuffix = toLower(uniqueString(resourceGroup().id, environmentName))
