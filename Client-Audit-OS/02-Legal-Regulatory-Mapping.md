@@ -160,7 +160,7 @@ Translate Kenyan law and ODPC guidance into **executable audit tests** that any 
 
 For every channel where personal data is collected, the notice must contain:
 
-1. Identity and contact of the controller (NAFASI SACCO, address, email)
+1. Identity and contact of the controller (Client SACCO, address, email)
 2. Contact of the DPO
 3. Purpose of the processing
 4. Lawful basis
@@ -221,7 +221,7 @@ Score each notice 0–13. Anything below 11/13 → Medium finding; below 9/13 �
 
 ## 14. Common failure scenarios in Kenyan SACCOs (be alert)
 
-1. Privacy notice copied from another SACCO without adapting to NAFASI processing.
+1. Privacy notice copied from another SACCO without adapting to Client processing.
 2. ROPA exists only as a one-page list; lawful basis is "consent" for everything.
 3. M-PESA paybill data treated as "not personal data" (it is — DPA definition includes any identifier).
 4. CRB data sharing without explicit notice or basis.

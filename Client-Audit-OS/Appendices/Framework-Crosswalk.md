@@ -1,6 +1,6 @@
 # Appendix — Framework Crosswalk
 
-**Purpose:** A single reference that maps each control domain in the NAFASI SACCO Audit OS to the requirements of the Kenyan regulatory regime and the international standards used to design our tests. Use it (a) to defend any finding against a specific authority, (b) to brief regulators (SASRA, ODPC) using their own language, and (c) to onboard new auditors quickly.
+**Purpose:** A single reference that maps each control domain in the Client SACCO Audit OS to the requirements of the Kenyan regulatory regime and the international standards used to design our tests. Use it (a) to defend any finding against a specific authority, (b) to brief regulators (SASRA, ODPC) using their own language, and (c) to onboard new auditors quickly.
 
 **How to read this:** Each row is one control domain. Cells cite the specific clauses/controls. Where a regulation does not address a topic, the cell shows `—`. Citations marked `[VERIFY]` should be re-checked against the latest published text before quoting in a Board report.
 

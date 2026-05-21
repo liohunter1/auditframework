@@ -53,7 +53,7 @@ The engagement may be formally closed when:
 ## 8. Closure Memo (template excerpt)
 
 ```
-NAFASI SACCO Systems Audit 2026 — Engagement Closure Memo
+Client SACCO Systems Audit 2026 — Engagement Closure Memo
 
 1. Engagement scope (ref. EV-01-004)
 2. Period of fieldwork

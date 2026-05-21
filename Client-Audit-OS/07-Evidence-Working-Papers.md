@@ -13,7 +13,7 @@ All artifacts collected or generated in Modules 1–6 and 8–9.
 ## 3. Working-paper structure (mandatory folder layout)
 
 ```
-/NAFASI-2026-Engagement/
+/Client-2026-Engagement/
   00-Engagement-Setup/        (EV-01-*)
   01-Legal-DPA/               (EV-02-*)
   02-Governance-ITGC/         (EV-03-*)

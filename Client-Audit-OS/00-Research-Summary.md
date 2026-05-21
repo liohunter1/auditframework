@@ -86,7 +86,7 @@ This OS uses a 5×5 likelihood × impact heatmap aligned to:
 
 Used by every later module's "Personal Data Touched?" check.
 
-| Category | Examples in NAFASI SACCO context | DPA Treatment |
+| Category | Examples in Client SACCO context | DPA Treatment |
 |----------|----------------------------------|---------------|
 | Identification | National ID, Passport, KRA PIN, photo | Personal data (DPA s.2) |
 | Financial | Member account balances, loan history, M-PESA numbers, payslips | Personal data; high confidentiality |
@@ -120,8 +120,8 @@ Used by every later module's "Personal Data Touched?" check.
 
 | # | Assumption | Validation method |
 |---|------------|-------------------|
-| A-00-1 | NAFASI SACCO is a deposit-taking SACCO licensed by SASRA | Request licence certificate in Module 1 |
-| A-00-2 | NAFASI SACCO is registered as a Data Controller with ODPC | Request ODPC registration certificate in Module 1 |
+| A-00-1 | Client SACCO is a deposit-taking SACCO licensed by SASRA | Request licence certificate in Module 1 |
+| A-00-2 | Client SACCO is registered as a Data Controller with ODPC | Request ODPC registration certificate in Module 1 |
 | A-00-3 | NAV 2017 is unmodified beyond standard SACCO localisation | Confirm with ICT in Module 5 walkthrough |
 | A-00-4 | M-PESA/USSD integrations exist via Safaricom Daraja or aggregator | Confirm in Module 1 system inventory |
 

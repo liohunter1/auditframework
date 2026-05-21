@@ -1,6 +1,6 @@
 # Scope Confirmation (Template)
 
-**Engagement:** NAFASI SACCO Systems Audit `[Year]`
+**Engagement:** Client SACCO Systems Audit `[Year]`
 **Reference:** EV-01-004
 **Version:** `[v1.0]`
 **Date:** `[YYYY-MM-DD]`
@@ -11,7 +11,7 @@
 
 | # | System / Domain | Owner | Notes |
 |---|-----------------|-------|-------|
-| 1 | Microsoft Dynamics NAV 2017 (Production company `NAFASI-LIVE`) | ICT / Finance | Past Microsoft EOL — standing High |
+| 1 | Microsoft Dynamics NAV 2017 (Production company `CLIENT-LIVE`) | ICT / Finance | Past Microsoft EOL — standing High |
 | 2 | SQL Server backend for NAV | DBA |  |
 | 3 | Mobile banking application (Android + iOS) | ICT / Channels |  |
 | 4 | USSD service `[shortcode]` | ICT / Channels | M-PESA integration in scope |

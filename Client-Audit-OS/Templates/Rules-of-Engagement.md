@@ -1,6 +1,6 @@
 # Rules of Engagement (RoE) — Technical Testing
 
-**Engagement:** NAFASI SACCO Systems Audit `[Year]`
+**Engagement:** Client SACCO Systems Audit `[Year]`
 **Authority Anchor:** AUTH-DPA-2019, AUTH-CMCA-2018 (s.14/16 — written authorisation defence), AUTH-NIST-80053 CA-2/CA-8, AUTH-OWASP-WSTG.
 
 > This RoE must be signed BEFORE any technical testing. Signed by SACCO CEO and ICT Manager. Without it, technical testing is unlawful under the Computer Misuse and Cybercrimes Act 2018.

@@ -1,7 +1,7 @@
-# NAFASI SACCO SYSTEMS AUDIT OPERATING SYSTEM (N-SAOS)
+# Client SACCO SYSTEMS AUDIT OPERATING SYSTEM (N-SAOS)
 
 **Version:** 1.0
-**Audience:** Regulated Kenyan SACCO (NAFASI SACCO) — Internal Audit, External Consulting Auditors, ICT, Risk, Compliance, DPO
+**Audience:** Regulated Kenyan SACCO (Client SACCO) — Internal Audit, External Consulting Auditors, ICT, Risk, Compliance, DPO
 **Engagement Type:** Systems Audit covering Governance, ICT General Controls, Vulnerability Assessment, Penetration Testing, ERP/Core Banking (Microsoft Dynamics NAV 2017), Data Integrity, Database Security, Network Architecture, Disaster Recovery, Social Engineering, and Compliance.
 **Regulatory Anchor:** SASRA Sacco Societies Regulations 2010 (as amended), Sacco Societies Act 2008, Kenya Data Protection Act (DPA) 2019 + ODPC Regulations 2021, CBK Guidance on Cybersecurity for the Banking Sector (used as best-practice reference for SACCOs handling deposits and digital channels).
 

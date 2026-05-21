@@ -1,4 +1,4 @@
-# Templates Pack — NAFASI SACCO Systems Audit OS
+# Templates Pack — Client SACCO Systems Audit OS
 
 This folder contains the reusable, fill-in-ready templates referenced by Modules 1–9.
 

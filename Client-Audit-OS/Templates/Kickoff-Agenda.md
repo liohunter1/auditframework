@@ -1,6 +1,6 @@
 # Kickoff Meeting — Agenda
 
-**Engagement:** NAFASI SACCO Systems Audit `[Year]`
+**Engagement:** Client SACCO Systems Audit `[Year]`
 **Date / Time:** `[YYYY-MM-DD HH:MM EAT]`
 **Venue:** `[location / Teams link]`
 **Chair:** Engagement Partner

@@ -6,7 +6,7 @@
 
 **Date:** `[YYYY-MM-DD]`
 **To:** The Chief Executive Officer
-NAFASI SACCO Society Ltd.
+Client SACCO Society Ltd.
 `[address]`
 **Cc:** Chair, Board Audit Committee · Data Protection Officer · ICT Manager
 
@@ -14,7 +14,7 @@ NAFASI SACCO Society Ltd.
 
 Dear `[CEO name]`,
 
-We are pleased to confirm our acceptance and understanding of this engagement. This letter, together with its appendices, sets out the terms and conditions on which `[Audit Firm]` ("the Auditor") shall conduct a Systems Audit for NAFASI SACCO Society Ltd. ("the SACCO"). It is intended to comply with applicable Kenyan law including the Sacco Societies Act 2008, the Kenya Data Protection Act 2019, and the Computer Misuse and Cybercrimes Act 2018, as well as professional standards.
+We are pleased to confirm our acceptance and understanding of this engagement. This letter, together with its appendices, sets out the terms and conditions on which `[Audit Firm]` ("the Auditor") shall conduct a Systems Audit for Client SACCO Society Ltd. ("the SACCO"). It is intended to comply with applicable Kenyan law including the Sacco Societies Act 2008, the Kenya Data Protection Act 2019, and the Computer Misuse and Cybercrimes Act 2018, as well as professional standards.
 
 ## 1. Objectives
 1. Independent assessment of the SACCO's IT general controls, application controls in Microsoft Dynamics NAV 2017, technical security posture, data protection compliance, business continuity and disaster recovery capability.
@@ -85,7 +85,7 @@ Please countersign and return to confirm acceptance.
 Name: _______________________ Title: _______________________
 Signature: _______________________ Date: _______________________
 
-**For NAFASI SACCO Society Ltd.:**
+**For Client SACCO Society Ltd.:**
 Name: _______________________ Title: Chief Executive Officer
 Signature: _______________________ Date: _______________________
 

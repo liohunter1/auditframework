@@ -30,7 +30,7 @@ Use [Templates/Finding-Template.md](Templates/Finding-Template.md).
 
 > **F-NAV-005 — NAV Change Log not enabled for member master data**
 > **Severity:** High (Score 14 — Likelihood 4 × Impact 3.5 with data-sensitivity overlay)
-> **Affected systems:** Microsoft Dynamics NAV 2017 (Production company `NAFASI-LIVE`)
+> **Affected systems:** Microsoft Dynamics NAV 2017 (Production company `CLIENT-LIVE`)
 > **Condition:** Inspection of NAV Change Log Setup (`Page 405`) on 14-May-2026 (EV-05-002) showed Change Log Activated = `Yes` but the "Customer" (Member) and "Loan" tables were not configured for logging (Insert/Modify/Delete columns blank). 30 sample changes to MSISDN and account flags performed during the test window did not appear in the Change Log report.
 > **Criteria:** AUTH-DPA-2019 s.41/44 (security & integrity safeguards); AUTH-ISO27001 A.8.15 (logging); AUTH-COBIT DSS01.03 / DSS06; AUTH-NIST-80053 AU-2/AU-3; SACCO Information Security Policy v3.1 §7.2.
 > **Cause:** Change Log was enabled at NAV go-live but per-table coverage was never extended after Member and Loan modules were customised.
