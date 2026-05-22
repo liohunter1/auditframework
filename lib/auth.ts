@@ -1,40 +1,18 @@
-import { cookies, headers } from 'next/headers';
-import crypto from 'crypto';
+import { headers } from 'next/headers';
+import { getServerSession } from 'next-auth';
+import { authOptions } from './authOptions';
 import { prisma } from './prisma';
 
-const SESSION_COOKIE = 'saos_session';
-
-export function hashPassword(pw: string): string {
-  return crypto.createHash('sha256').update('saos:' + pw).digest('hex');
-}
-
-export function verifyPassword(pw: string, hash: string): boolean {
-  return hashPassword(pw) === hash;
-}
-
-export async function createSession(userId: string): Promise<string> {
-  const token = crypto.randomBytes(32).toString('hex');
-  const expiresAt = new Date(Date.now() + 1000 * 60 * 60 * 12);
-  await prisma.session.create({ data: { userId, token, expiresAt } });
-  return token;
-}
-
-export function setSessionCookie(token: string) {
-  cookies().set(SESSION_COOKIE, token, {
-    httpOnly: true, sameSite: 'lax', path: '/', maxAge: 60 * 60 * 12,
-  });
-}
-
-export function clearSessionCookie() {
-  cookies().set(SESSION_COOKIE, '', { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 0 });
-}
-
+/**
+ * Identity is handled in-app via NextAuth CredentialsProvider (email + password,
+ * optional TOTP). The `currentUser`/`requireUser` API is preserved so existing
+ * call-sites do not change.
+ */
 export async function currentUser() {
-  const token = cookies().get(SESSION_COOKIE)?.value;
-  if (!token) return null;
-  const session = await prisma.session.findUnique({ where: { token }, include: { user: true } });
-  if (!session || session.expiresAt < new Date()) return null;
-  return session.user;
+  const session = await getServerSession(authOptions);
+  const uid = (session?.user as { id?: string } | undefined)?.id;
+  if (!uid) return null;
+  return prisma.user.findUnique({ where: { id: uid } });
 }
 
 export async function requireUser() {

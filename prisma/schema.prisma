@@ -12,18 +12,28 @@ datasource db {
 // ============================================================
 
 model User {
-  id            String                    @id @default(cuid())
-  email         String                    @unique
-  name          String
-  role          String                    @default("Auditor") // Admin|Partner|Manager|Auditor|Reviewer|ClientReadOnly
-  passwordHash  String
-  active        Boolean                   @default(false)
-  emailVerified Boolean                   @default(false)
-  createdAt     DateTime                  @default(now())
-  sessions      Session[]
-  trail         AuditTrail[]
-  verifications EmailVerificationToken[]
-  invitesIssued Invite[]                  @relation("InviteIssuer")
+  id                  String                    @id @default(cuid())
+  email               String                    @unique
+  name                String
+  role                String                    @default("Auditor") // Admin|Partner|Manager|Auditor|Reviewer|ClientReadOnly
+  // bcrypt hash of password. Nullable only for pending invites that have not been accepted.
+  passwordHash        String?
+  passwordChangedAt   DateTime?
+  mustChangePassword  Boolean                   @default(false)
+  // TOTP (Google Authenticator / Authy / 1Password) — secret is the base32 string from otplib.
+  totpSecret          String?
+  totpEnabled         Boolean                   @default(false)
+  // Brute-force throttle.
+  failedLoginCount    Int                       @default(0)
+  lockedUntil         DateTime?
+  active              Boolean                   @default(true)
+  emailVerified       Boolean                   @default(true)
+  createdAt           DateTime                  @default(now())
+  sessions            Session[]
+  trail               AuditTrail[]
+  verifications       EmailVerificationToken[]
+  passwordResets      PasswordResetToken[]
+  invitesIssued       Invite[]                  @relation("InviteIssuer")
 }
 
 model EmailVerificationToken {
@@ -34,6 +44,16 @@ model EmailVerificationToken {
   expiresAt DateTime
   usedAt    DateTime?
   createdAt DateTime @default(now())
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
 }
 
 model Invite {

@@ -10,8 +10,9 @@
     "appBaseUrl": { "value": "" },
     "smtpHost": { "value": "smtp.gmail.com" },
     "smtpPort": { "value": "587" },
-    "smtpUser": { "value": "email2105080@students.kcau.ac.ke" },
+    "smtpUser": { "value": "2105080@students.kcau.ac.ke" },
     "smtpPass": { "value": "" },
-    "smtpFrom": { "value": "email2105080@students.kcau.ac.ke" }
+    "smtpFrom": { "value": "SAOS <2105080@students.kcau.ac.ke>" },
+    "nextauthSecret": { "value": "" }
   }
 }

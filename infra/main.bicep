@@ -37,6 +37,10 @@ param smtpPass string
 @description('SMTP From header (defaults to smtpUser).')
 param smtpFrom string = ''
 
+@secure()
+@description('NextAuth.js encryption secret (openssl rand -base64 32).')
+param nextauthSecret string
+
 var tags = {
   app: environmentName
   costProfile: 'minimal'
@@ -64,6 +68,7 @@ module resources 'resources.bicep' = {
     smtpUser: smtpUser
     smtpPass: smtpPass
     smtpFrom: smtpFrom
+    nextauthSecret: nextauthSecret
   }
 }
 

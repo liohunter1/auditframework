@@ -53,6 +53,31 @@ export function inviteEmail(name: string, role: string, link: string, inviterEma
   return { subject: `You are invited to SAOS (${role})`, text, html };
 }
 
+export function passwordResetEmail(name: string, link: string) {
+  const text = `Hello ${name},\n\nA password reset was requested for your SAOS account. Open the link below to choose a new password:\n\n${link}\n\nThe link expires in 1 hour and can be used once. If you did not request this, no action is required — your password has not been changed.\n\n— SAOS`;
+  const html = `<p>Hello ${escapeHtml(name)},</p><p>A password reset was requested for your <b>SAOS</b> account. Click the link below to choose a new password:</p><p><a href="${link}">${link}</a></p><p>The link expires in <b>1 hour</b> and can be used once. If you did not request this, no action is required — your password has not been changed.</p><p>— SAOS</p>`;
+  return { subject: 'Reset your SAOS password', text, html };
+}
+
+export function passwordChangedEmail(name: string) {
+  const text = `Hello ${name},\n\nYour SAOS account password has just been changed. If you did not perform this change, contact your administrator immediately.\n\n— SAOS`;
+  const html = `<p>Hello ${escapeHtml(name)},</p><p>Your <b>SAOS</b> account password has just been changed. If you did not perform this change, contact your administrator immediately.</p><p>— SAOS</p>`;
+  return { subject: 'Your SAOS password was changed', text, html };
+}
+
+export function totpEnrolledEmail(name: string, enabled: boolean) {
+  const action = enabled ? 'enabled' : 'disabled';
+  const text = `Hello ${name},\n\nTwo-factor authentication (TOTP / authenticator app) has been ${action} on your SAOS account. If you did not perform this change, contact your administrator immediately.\n\n— SAOS`;
+  const html = `<p>Hello ${escapeHtml(name)},</p><p>Two-factor authentication (TOTP / authenticator app) has been <b>${action}</b> on your <b>SAOS</b> account. If you did not perform this change, contact your administrator immediately.</p><p>— SAOS</p>`;
+  return { subject: `Two-factor authentication ${action} on your SAOS account`, text, html };
+}
+
+export function bootstrapAdminCredentialsEmail(name: string, email: string, password: string, link: string) {
+  const text = `Hello ${name},\n\nA bootstrap administrator account has been created for SAOS (Sacco Audit OS).\n\nSign-in URL: ${link}\nEmail:       ${email}\nPassword:    ${password}\n\nYou will be required to change this password on first sign-in. We strongly recommend enrolling an authenticator app (TOTP) immediately afterwards at /account/security.\n\n— SAOS`;
+  const html = `<p>Hello ${escapeHtml(name)},</p><p>A bootstrap administrator account has been created for <b>SAOS (Sacco Audit OS)</b>.</p><table style="border-collapse:collapse"><tr><td style="padding:4px 12px 4px 0"><b>Sign-in URL</b></td><td><a href="${link}">${link}</a></td></tr><tr><td style="padding:4px 12px 4px 0"><b>Email</b></td><td><code>${escapeHtml(email)}</code></td></tr><tr><td style="padding:4px 12px 4px 0"><b>Password</b></td><td><code>${escapeHtml(password)}</code></td></tr></table><p>You will be required to change this password on first sign-in. We strongly recommend enrolling an authenticator app (TOTP) immediately afterwards at <code>/account/security</code>.</p><p>— SAOS</p>`;
+  return { subject: 'SAOS administrator account created', text, html };
+}
+
 function escapeHtml(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
 }

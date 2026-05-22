@@ -3,9 +3,10 @@ import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import nodemailer from 'nodemailer';
+import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
-const hashPw = (pw) => crypto.createHash('sha256').update('saos:' + pw).digest('hex');
+const hashPw = (pw) => bcrypt.hashSync(pw, 12);
 
 // Generate a strong, human-typable password: 4 groups of 5 alnum chars, separated by '-'.
 // ~24 chars, ~120 bits entropy from URL-safe alphabet. Avoids ambiguous 0/O/1/l/I.
@@ -815,72 +816,52 @@ const templates = [
 ];
 
 async function main() {
-  // === Bootstrap admin (the ONLY user the seed creates) ===
-  // Behaviour:
-  //   - Runs only if BOOTSTRAP_ADMIN_EMAIL is set AND the User table is empty.
-  //   - If BOOTSTRAP_ADMIN_PASSWORD is empty, a strong random password is generated,
-  //     emailed to BOOTSTRAP_ADMIN_EMAIL via SMTP, and also written to
-  //     admin-credentials.txt (gitignored) so first-deploy recovery is possible.
-  //   - All other users must be invited from the Admin UI; self-signup is closed.
-  const bootstrapEmail = (process.env.BOOTSTRAP_ADMIN_EMAIL || '').trim().toLowerCase();
-  const bootstrapName = process.env.BOOTSTRAP_ADMIN_NAME || 'Platform Administrator';
-  const appBaseUrl = process.env.APP_BASE_URL || 'http://localhost:3000';
-  if (bootstrapEmail) {
-    const userCount = await prisma.user.count();
-    if (userCount === 0) {
-      let bootstrapPassword = process.env.BOOTSTRAP_ADMIN_PASSWORD || '';
-      const generated = !bootstrapPassword;
-      if (generated) bootstrapPassword = generateStrongPassword();
+  // === Bootstrap administrator ===
+  // Reads BOOTSTRAP_ADMIN_EMAIL / BOOTSTRAP_ADMIN_NAME / BOOTSTRAP_ADMIN_PASSWORD from env.
+  // If the password is blank, generates a strong one and emails it via SMTP (and writes
+  // admin-credentials.txt as a fallback if SMTP is not configured).  The seeded admin is
+  // flagged mustChangePassword:true so they are required to rotate it on first sign-in.
+  const adminEmailRaw = (process.env.BOOTSTRAP_ADMIN_EMAIL || '').trim();
+  if (adminEmailRaw) {
+    const adminEmail = adminEmailRaw.toLowerCase();
+    const adminName = (process.env.BOOTSTRAP_ADMIN_NAME || 'Platform Administrator').trim();
+    const appBase = (process.env.APP_BASE_URL || 'http://localhost:3000').replace(/\/+$/, '');
+    const existing = await prisma.user.findUnique({ where: { email: adminEmail } });
+    if (!existing) {
+      const provided = (process.env.BOOTSTRAP_ADMIN_PASSWORD || '').trim();
+      const generated = !provided;
+      const password = provided || generateStrongPassword();
       await prisma.user.create({
         data: {
-          email: bootstrapEmail,
-          name: bootstrapName,
+          email: adminEmail,
+          name: adminName,
           role: 'Admin',
-          passwordHash: hashPw(bootstrapPassword),
+          passwordHash: hashPw(password),
+          passwordChangedAt: new Date(),
+          mustChangePassword: true,
           active: true,
           emailVerified: true,
         },
       });
-      console.log(`[seed] Bootstrap admin created: ${bootstrapEmail}`);
-
-      // Always write a local record so the operator can recover if email fails.
-      try {
-        const credsPath = path.resolve(process.cwd(), 'admin-credentials.txt');
-        const stamp = new Date().toISOString();
-        const body = [
-          'SAOS Platform Administrator credentials',
-          '========================================',
-          `Created:  ${stamp}`,
-          `Email:    ${bootstrapEmail}`,
-          `Password: ${bootstrapPassword}`,
-          `Login:    ${appBaseUrl.replace(/\/+$/, '')}/login`,
-          '',
-          'IMPORTANT: This file is gitignored. Delete it after you have logged in',
-          'and changed the password from the admin user settings.',
-          '',
-        ].join('\n');
-        fs.writeFileSync(credsPath, body, { mode: 0o600 });
-        console.log(`[seed] Wrote ${credsPath} (gitignored).`);
-      } catch (e) {
-        console.warn('[seed] Could not write admin-credentials.txt:', e?.message || e);
-      }
-
       if (generated) {
-        try {
-          const sent = await sendAdminCredentialsEmail({
-            to: bootstrapEmail, name: bootstrapName, password: bootstrapPassword, appBaseUrl,
-          });
-          if (sent) console.log(`[seed] Admin credentials email sent to ${bootstrapEmail}.`);
-        } catch (e) {
-          console.error('[seed] Failed to send admin credentials email:', e?.message || e);
-          console.error('[seed] Use the password in admin-credentials.txt to log in.');
+        const emailed = await sendAdminCredentialsEmail({
+          to: adminEmail, name: adminName, password, appBaseUrl: appBase,
+        }).catch((err) => { console.error('[seed] email error:', err); return false; });
+        if (!emailed) {
+          const file = path.resolve(process.cwd(), 'admin-credentials.txt');
+          fs.writeFileSync(file, `email: ${adminEmail}\npassword: ${password}\nsignin: ${appBase}/login\n`, 'utf8');
+          console.log(`[seed] Bootstrap admin created. Credentials written to ${file}`);
+        } else {
+          console.log(`[seed] Bootstrap admin created. Credentials emailed to ${adminEmail}.`);
         }
       } else {
-        console.log('[seed] BOOTSTRAP_ADMIN_PASSWORD was set in env; no email sent.');
+        console.log(`[seed] Bootstrap admin created with the password from BOOTSTRAP_ADMIN_PASSWORD.`);
       }
     } else {
-      console.log(`[seed] User table is not empty (${userCount} users); skipping bootstrap admin.`);
+      console.log(`[seed] Bootstrap admin already exists (${adminEmail}) — not modified.`);
     }
+  } else {
+    console.warn('[seed] BOOTSTRAP_ADMIN_EMAIL not set — skipping admin bootstrap.');
   }
 
 

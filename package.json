@@ -12,9 +12,16 @@
     "postinstall": "prisma generate"
   },
   "dependencies": {
+    "@otplib/plugin-crypto": "^12.0.1",
+    "@otplib/plugin-thirty-two": "^12.0.1",
+    "@otplib/preset-default": "^12.0.1",
     "@prisma/client": "^5.22.0",
+    "bcryptjs": "^3.0.3",
     "next": "14.2.15",
+    "next-auth": "^4.24.14",
     "nodemailer": "^8.0.7",
+    "otplib": "^13.4.0",
+    "qrcode": "^1.5.4",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "react-markdown": "^9.0.1",
@@ -22,8 +29,10 @@
     "zod": "^3.23.8"
   },
   "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
     "@types/node": "^20.12.0",
     "@types/nodemailer": "^8.0.0",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
     "autoprefixer": "^10.4.20",

@@ -14,6 +14,9 @@ param smtpPass string
 
 param smtpFrom string
 
+@secure()
+param nextauthSecret string
+
 var nameSuffix = toLower(uniqueString(resourceGroup().id, environmentName))
 var storageName = toLower('st${environmentName}${take(nameSuffix, 8)}')
 var fileShareName = 'data'
@@ -117,6 +120,7 @@ resource web 'Microsoft.App/containerApps@2024-03-01' = {
       }
       secrets: [
         { name: 'smtp-pass', value: smtpPass }
+        { name: 'nextauth-secret', value: nextauthSecret }
       ]
     }
     template: {
@@ -141,6 +145,8 @@ resource web 'Microsoft.App/containerApps@2024-03-01' = {
             { name: 'SMTP_USER', value: smtpUser }
             { name: 'SMTP_FROM', value: empty(smtpFrom) ? smtpUser : smtpFrom }
             { name: 'SMTP_PASS', secretRef: 'smtp-pass' }
+            { name: 'NEXTAUTH_URL', value: appBaseUrl }
+            { name: 'NEXTAUTH_SECRET', secretRef: 'nextauth-secret' }
           ]
           volumeMounts: [
             { volumeName: 'appdata', mountPath: '/data' }
