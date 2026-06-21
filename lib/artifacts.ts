@@ -1,16 +1,16 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-const ARTIFACTS_ROOT = path.join(process.cwd(), 'NAFASI-SACCO-Audit-OS');
+const ARTIFACTS_ROOT = path.join(process.cwd(), 'Client-Audit-OS');
 
-// Sanitize NAFASI/SACCO branding when surfaced in the UI.
+// Sanitize Client/SACCO branding when surfaced in the UI.
 export function sanitizeBranding(md: string): string {
   return md
-    .replace(/NAFASI SACCO Society Ltd\.?/gi, 'the SACCO')
-    .replace(/NAFASI SACCO/gi, 'the SACCO')
-    .replace(/NAFASI[- ]SACCO[- ]Audit[- ]OS/gi, 'Sacco Audit OS')
+    .replace(/Client SACCO Society Ltd\.?/gi, 'the SACCO')
+    .replace(/Client SACCO/gi, 'the SACCO')
+    .replace(/Client[- ]SACCO[- ]Audit[- ]OS/gi, 'Sacco Audit OS')
     .replace(/N-?SAOS/gi, 'SAOS')
-    .replace(/NAFASI/gi, 'the SACCO');
+    .replace(/Client/gi, 'the SACCO');
 }
 
 export interface ArtifactEntry {

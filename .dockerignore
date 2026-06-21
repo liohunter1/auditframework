@@ -13,6 +13,6 @@ seed.log
 .env
 .env.local
 .env.*.local
-NAFASI-SACCO-Audit-OS
+Client-Audit-OS
 docs
 README.md
